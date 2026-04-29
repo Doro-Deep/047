@@ -1,0 +1,42 @@
+[
+  {
+    "id": "a02690b2-fe98-495a-b785-b25f7de4f301",
+    "type": "install",
+    "package_name": "requests",
+    "version": "2.31.0",
+    "timestamp": "2026-04-29T22:39:51.216442",
+    "status": "completed",
+    "details": {
+      "spec": "requests",
+      "upgrade": false,
+      "force": false,
+      "no_deps": false
+    },
+    "rollback_info": {
+      "backup_info": {},
+      "installed_versions": {},
+      "packages_to_install": [
+        {
+          "name": "requests",
+          "version": "2.31.0"
+        },
+        {
+          "name": "urllib3",
+          "version": "2.0.7"
+        },
+        {
+          "name": "certifi",
+          "version": "2024.2.2"
+        },
+        {
+          "name": "charset-normalizer",
+          "version": "3.3.2"
+        },
+        {
+          "name": "idna",
+          "version": "3.6"
+        }
+      ]
+    }
+  }
+]

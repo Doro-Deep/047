@@ -1,0 +1,11 @@
+{
+  "name": "charset-normalizer",
+  "version": "3.3.2",
+  "install_time": "2026-04-29T22:39:51.381955",
+  "dependencies": [
+    "requests==2.31.0",
+    "urllib3==2.0.7",
+    "certifi==2024.2.2",
+    "idna==3.6"
+  ]
+}
