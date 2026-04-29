@@ -1,0 +1,12 @@
+{
+    "repositories": {
+        "default": "https://pypi.org/simple/",
+        "aliyun": "https://mirrors.aliyun.com/pypi/simple/",
+        "tuna": "https://pypi.tuna.tsinghua.edu.cn/simple/",
+        "douban": "https://pypi.douban.com/simple/"
+    },
+    "current_repo": "default",
+    "install_dir": "D:\\ai_code\\047\\.spm\\packages",
+    "cache_dir": "D:\\ai_code\\047\\.spm\\cache",
+    "log_dir": "D:\\ai_code\\047\\.spm\\logs"
+}

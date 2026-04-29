@@ -1,0 +1,67 @@
+{
+  "requests": {
+    "name": "requests",
+    "version": "2.31.0",
+    "install_time": "2026-04-29T22:39:51.315090",
+    "location": "D:\\ai_code\\047\\.spm\\packages\\requests",
+    "dependencies": [
+      "urllib3",
+      "certifi",
+      "charset-normalizer",
+      "idna"
+    ],
+    "required_by": [],
+    "metadata": {
+      "installed_via": "spm",
+      "operation_id": "a02690b2-fe98-495a-b785-b25f7de4f301"
+    }
+  },
+  "urllib3": {
+    "name": "urllib3",
+    "version": "2.0.7",
+    "install_time": "2026-04-29T22:39:51.327742",
+    "location": "D:\\ai_code\\047\\.spm\\packages\\urllib3",
+    "dependencies": [],
+    "required_by": [],
+    "metadata": {
+      "installed_via": "spm",
+      "operation_id": "a02690b2-fe98-495a-b785-b25f7de4f301"
+    }
+  },
+  "certifi": {
+    "name": "certifi",
+    "version": "2024.2.2",
+    "install_time": "2026-04-29T22:39:51.355234",
+    "location": "D:\\ai_code\\047\\.spm\\packages\\certifi",
+    "dependencies": [],
+    "required_by": [],
+    "metadata": {
+      "installed_via": "spm",
+      "operation_id": "a02690b2-fe98-495a-b785-b25f7de4f301"
+    }
+  },
+  "charset-normalizer": {
+    "name": "charset-normalizer",
+    "version": "3.3.2",
+    "install_time": "2026-04-29T22:39:51.382963",
+    "location": "D:\\ai_code\\047\\.spm\\packages\\charset-normalizer",
+    "dependencies": [],
+    "required_by": [],
+    "metadata": {
+      "installed_via": "spm",
+      "operation_id": "a02690b2-fe98-495a-b785-b25f7de4f301"
+    }
+  },
+  "idna": {
+    "name": "idna",
+    "version": "3.6",
+    "install_time": "2026-04-29T22:39:51.409786",
+    "location": "D:\\ai_code\\047\\.spm\\packages\\idna",
+    "dependencies": [],
+    "required_by": [],
+    "metadata": {
+      "installed_via": "spm",
+      "operation_id": "a02690b2-fe98-495a-b785-b25f7de4f301"
+    }
+  }
+}
