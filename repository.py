@@ -21,6 +21,11 @@ from typing import Dict, List, Optional, Any, Tuple
 from urllib.parse import urljoin, urlencode
 
 from config import ConfigManager, get_config
+from core import (
+    Result, ok, fail,
+    ErrorCode,
+    RepositoryInfo, ConfigSummary
+)
 from dependency_resolver import (
     PackageInfo,
     Dependency,
@@ -612,7 +617,9 @@ class RepositoryManager:
     
     def remove_repository(self, name: str) -> bool:
         """
-        移除仓库
+        移除仓库（旧 API，保留向后兼容）
+        
+        新代码应使用 remove_repository_safe()
         
         Args:
             name: 仓库名称
@@ -624,6 +631,60 @@ class RepositoryManager:
         if success and name in self._clients:
             del self._clients[name]
         return success
+    
+    def get_config_summary(self) -> ConfigSummary:
+        """
+        获取配置摘要（解耦配置模块内部实现）
+        
+        委托给 config_manager.get_config_summary()
+        
+        Returns:
+            ConfigSummary: 配置摘要对象
+        """
+        return self.config_manager.get_config_summary()
+    
+    def add_repository_safe(self, name: str, url: str) -> Result[RepositoryInfo]:
+        """
+        添加新仓库（新 API，返回标准 Result 对象）
+        
+        Args:
+            name: 仓库名称
+            url: 仓库 URL
+            
+        Returns:
+            Result[RepositoryInfo]: 包含添加的仓库信息或错误信息
+        """
+        result = self.config_manager.add_repository_safe(name, url)
+        return result
+    
+    def remove_repository_safe(self, name: str) -> Result[RepositoryInfo]:
+        """
+        移除仓库（新 API，返回标准 Result 对象）
+        
+        Args:
+            name: 仓库名称
+            
+        Returns:
+            Result[RepositoryInfo]: 包含移除的仓库信息或错误信息
+        """
+        result = self.config_manager.remove_repository_safe(name)
+        
+        if result.is_success and name in self._clients:
+            del self._clients[name]
+        
+        return result
+    
+    def switch_repository_safe(self, name: str) -> Result[RepositoryInfo]:
+        """
+        切换仓库（新 API，返回标准 Result 对象）
+        
+        Args:
+            name: 仓库名称
+            
+        Returns:
+            Result[RepositoryInfo]: 包含切换后的仓库信息或错误信息
+        """
+        return self.config_manager.switch_repository_safe(name)
 
 
 # 全局仓库管理器实例

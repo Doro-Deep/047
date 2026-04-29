@@ -12,7 +12,13 @@
 import json
 import os
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Any
+
+from core import (
+    Result, ok, fail, wrap_exception,
+    ErrorCode,
+    RepositoryInfo, ConfigSummary
+)
 
 
 class ConfigManager:
@@ -279,14 +285,227 @@ class ConfigManager:
     
     def reset_default(self) -> bool:
         """
-        重置为默认配置
+        重置为默认配置（旧 API，保留向后兼容）
+        
+        新代码应使用 reset_default_safe()
         
         Returns:
             bool: 是否重置成功
         """
         self.config = self.DEFAULT_CONFIG.copy()
-        self._init_directories()  # 重新初始化目录
+        self._init_directories()
         return self._save_config()
+    
+    def get_config_summary(self) -> ConfigSummary:
+        """
+        获取配置摘要（解耦配置模块内部实现）
+        
+        调用方无需知道配置模块的内部结构，只需使用返回的 ConfigSummary
+        
+        Returns:
+            ConfigSummary: 配置摘要对象
+        """
+        current_repo = self.current_repo
+        repos = self.list_repositories()
+        
+        repository_list = []
+        for name, url in repos.items():
+            repository_list.append(RepositoryInfo(
+                name=name,
+                url=url,
+                is_active=(name == current_repo)
+            ))
+        
+        return ConfigSummary(
+            config_directory=str(self.config_dir),
+            install_directory=self.install_dir,
+            cache_directory=self.cache_dir,
+            log_directory=self.log_dir,
+            current_repository=current_repo,
+            repositories=repository_list
+        )
+    
+    def add_repository_safe(self, name: str, url: str) -> Result[RepositoryInfo]:
+        """
+        添加新的软件源（新 API，返回标准 Result 对象）
+        
+        Args:
+            name: 源名称
+            url: 源 URL
+            
+        Returns:
+            Result[RepositoryInfo]: 包含添加的仓库信息或错误信息
+        """
+        if not name or not name.strip():
+            return fail(
+                code=ErrorCode.INVALID_ARGUMENT,
+                message="Repository name cannot be empty.",
+                details={"name": name}
+            )
+        
+        if not url or not url.strip():
+            return fail(
+                code=ErrorCode.INVALID_ARGUMENT,
+                message="Repository URL cannot be empty.",
+                details={"url": url}
+            )
+        
+        name = name.strip()
+        url = url.strip()
+        
+        if name in self.config["repositories"]:
+            return fail(
+                code=ErrorCode.ALREADY_EXISTS,
+                message=f"Repository '{name}' already exists.",
+                details={"name": name, "existing_url": self.config["repositories"][name]}
+            )
+        
+        self.config["repositories"][name] = url
+        
+        if not self._save_config():
+            return fail(
+                code=ErrorCode.IO_ERROR,
+                message="Failed to save configuration file.",
+                details={"config_path": str(self.config_path)}
+            )
+        
+        return ok(RepositoryInfo(
+            name=name,
+            url=url,
+            is_active=False
+        ))
+    
+    def remove_repository_safe(self, name: str) -> Result[RepositoryInfo]:
+        """
+        移除软件源（新 API，返回标准 Result 对象）
+        
+        Args:
+            name: 源名称
+            
+        Returns:
+            Result[RepositoryInfo]: 包含移除的仓库信息或错误信息
+        """
+        if not name or not name.strip():
+            return fail(
+                code=ErrorCode.INVALID_ARGUMENT,
+                message="Repository name cannot be empty.",
+                details={"name": name}
+            )
+        
+        name = name.strip()
+        
+        if name == "default":
+            return fail(
+                code=ErrorCode.PERMISSION_DENIED,
+                message="Cannot remove the default repository.",
+                details={"name": name}
+            )
+        
+        if name == self.current_repo:
+            return fail(
+                code=ErrorCode.PERMISSION_DENIED,
+                message=f"Cannot remove currently active repository '{name}'.",
+                details={"name": name, "current_repo": self.current_repo}
+            )
+        
+        if name not in self.config["repositories"]:
+            return fail(
+                code=ErrorCode.REPOSITORY_NOT_FOUND,
+                message=f"Repository '{name}' not found.",
+                details={"name": name}
+            )
+        
+        removed_url = self.config["repositories"][name]
+        del self.config["repositories"][name]
+        
+        if not self._save_config():
+            self.config["repositories"][name] = removed_url
+            return fail(
+                code=ErrorCode.IO_ERROR,
+                message="Failed to save configuration file.",
+                details={"config_path": str(self.config_path)}
+            )
+        
+        return ok(RepositoryInfo(
+            name=name,
+            url=removed_url,
+            is_active=False
+        ))
+    
+    def switch_repository_safe(self, name: str) -> Result[RepositoryInfo]:
+        """
+        切换到指定的软件源（新 API，返回标准 Result 对象）
+        
+        Args:
+            name: 源名称
+            
+        Returns:
+            Result[RepositoryInfo]: 包含切换后的仓库信息或错误信息
+        """
+        if not name or not name.strip():
+            return fail(
+                code=ErrorCode.INVALID_ARGUMENT,
+                message="Repository name cannot be empty.",
+                details={"name": name}
+            )
+        
+        name = name.strip()
+        
+        if name not in self.config["repositories"]:
+            return fail(
+                code=ErrorCode.REPOSITORY_NOT_FOUND,
+                message=f"Repository '{name}' not found.",
+                details={"name": name}
+            )
+        
+        old_repo = self.current_repo
+        
+        if name == old_repo:
+            return ok(RepositoryInfo(
+                name=name,
+                url=self.config["repositories"][name],
+                is_active=True
+            ))
+        
+        self.config["current_repo"] = name
+        
+        if not self._save_config():
+            self.config["current_repo"] = old_repo
+            return fail(
+                code=ErrorCode.IO_ERROR,
+                message="Failed to save configuration file.",
+                details={"config_path": str(self.config_path)}
+            )
+        
+        return ok(RepositoryInfo(
+            name=name,
+            url=self.config["repositories"][name],
+            is_active=True
+        ))
+    
+    def reset_default_safe(self) -> Result[ConfigSummary]:
+        """
+        重置为默认配置（新 API，返回标准 Result 对象）
+        
+        解耦配置模块内部实现，调用方只需处理返回的 Result
+        
+        Returns:
+            Result[ConfigSummary]: 包含重置后的配置摘要或错误信息
+        """
+        old_config = self.config.copy()
+        
+        self.config = self.DEFAULT_CONFIG.copy()
+        self._init_directories()
+        
+        if not self._save_config():
+            self.config = old_config
+            return fail(
+                code=ErrorCode.IO_ERROR,
+                message="Failed to save configuration file after reset.",
+                details={"config_path": str(self.config_path)}
+            )
+        
+        return ok(self.get_config_summary())
 
 
 # 单例模式的配置管理器实例

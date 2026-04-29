@@ -272,13 +272,13 @@ class SPMShell:
         # 显示信息
         print(f"Name:         {info.get('name', 'N/A')}")
         
-        if info.get("installed") is False:
+        if not info.get("installed"):
             # 未安装
-            print(f"Status:       Not installed")
+            print(f"Status:       {info.get('status', 'Not installed')}")
             print(f"Latest:       {info.get('latest_version', 'N/A')}")
         else:
             # 已安装
-            print(f"Status:       Installed")
+            print(f"Status:       {info.get('status', 'Installed')}")
             print(f"Installed:    {info.get('installed_version', 'N/A')}")
             print(f"Latest:       {info.get('latest_version', 'N/A')}")
             
